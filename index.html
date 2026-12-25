@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ma semaine">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self'">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" type="image/png" href="icone.png">
+<title>Ma semaine</title>
+<style>
+:root { --encre: #23262f; --doux: #5b6270; --texte: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+:root[data-lettre="ronde"] { --texte: ui-rounded, "Comic Sans MS", "Chalkboard SE", sans-serif; }
+:root[data-lettre="main"] { --texte: "Segoe Print", "Bradley Hand", "Noteworthy", cursive; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 16px 20px 10px; min-height: 100vh; background: #f8fbff; color: var(--encre); font: 16px/1.4 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; }
+/* Le fond : de grandes taches de couleur très douces, qui ne défilent pas avec la page. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--fond-page, #f8fbff); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+:focus-visible { outline: 2.5px solid var(--encre); outline-offset: 1px; }
+h1, h2 { margin: 0; font-family: ui-rounded, "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; font-weight: 800; line-height: 1.2; }
+
+.haut { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 22px; margin-bottom: 14px; }
+.titre { display: flex; align-items: center; gap: 8px; flex: 1 1 auto; }
+h1 { font-size: clamp(20px, 1.65vw, 32px); white-space: nowrap; }
+.fleche { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #ffd84d; font-size: 26px; line-height: 1; }
+.fleche span { position: relative; top: -2px; }
+.fleche:hover { background: #ffc914; }
+.groupe { display: flex; align-items: center; gap: 6px; font-size: 15px; }
+.groupe label, .groupe > span { color: #454b57; }
+.rond { height: 36px; padding: 0 12px; border-radius: 18px; border: 1.5px solid #cfd8e6; background: #fff; }
+.rond:hover { border-color: var(--encre); }
+.rond[aria-pressed="true"] { background: #deefff; border-color: #1a5fb4; }
+
+.semaine { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: minmax(max(205px, calc((100vh - 128px) / 2)), auto); gap: 12px; }
+.case { display: flex; flex-direction: column; background: var(--fond); border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 3px #fff, 0 4px 14px rgba(35, 38, 47, .2); }
+.case.aujourdhui { box-shadow: 0 0 0 3px var(--encre), 0 4px 14px rgba(35, 38, 47, .2); }
+.entete { display: flex; align-items: baseline; gap: 8px; background: var(--bande); padding: 7px 14px 8px; }
+.entete h2 { font-size: 20px; letter-spacing: .05em; }
+.entete span { font-size: 15px; }
+.corps { flex: 1; padding: 8px 8px 4px 12px; cursor: text; color: var(--ecrit); font-family: var(--texte); }
+.ligne { display: grid; grid-template-columns: 22px minmax(0, 1fr) 24px; align-items: start; gap: 4px; }
+.ligne textarea { display: block; width: 100%; field-sizing: content; min-height: 30px; resize: none; overflow: hidden; border: 0; outline: 0; background: none; padding: 3px 4px; line-height: 24px; overflow-wrap: anywhere; font-family: inherit; }
+.ligne textarea::placeholder { color: var(--doux); opacity: 1; }
+.ligne input { width: 18px; height: 18px; margin: 6px 0 0; accent-color: var(--fort); cursor: pointer; }
+.tache:focus-within { background: rgba(255, 255, 255, .65); border-radius: 8px; }
+.tache.neuve input, .tache.neuve .enlever { visibility: hidden; }
+.tache.fait textarea { text-decoration: line-through; color: var(--doux); }
+.rdv { grid-template-columns: minmax(0, 1fr) 24px; background: var(--fort); color: #fff; border-radius: 10px; padding: 4px 4px 4px 8px; margin: 0 4px 6px 0; }
+.rdv textarea { font-weight: 700; font-size: 19px; line-height: 26px; }
+.rdv textarea::placeholder { color: #fff; opacity: .85; font-weight: 400; }
+.rdv:focus-within { box-shadow: 0 0 0 2.5px var(--encre); }
+.enlever { width: 24px; height: 30px; font: 18px/1 "Segoe UI", sans-serif; opacity: 0; }
+.ligne:hover .enlever, .ligne:focus-within .enlever { opacity: .75; }
+.enlever:hover, .enlever:focus-visible { opacity: 1 !important; }
+.stickers { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px 6px; padding: 0 12px; font-size: 34px; line-height: 1.25; cursor: pointer; }
+.bas { display: flex; justify-content: space-between; gap: 6px; padding: 4px 10px 10px; }
+.bas button { font-size: 14px; height: 32px; padding: 0 11px; border-radius: 16px; background: rgba(255, 255, 255, .75); color: var(--fort); font-weight: 600; white-space: nowrap; }
+.bas button:hover { background: #fff; }
+.bas button:last-child { margin-left: auto; }
+
+#decor { position: fixed; inset: auto; margin: 0; width: 318px; max-width: calc(100vw - 16px); max-height: calc(100vh - 16px); overflow: auto; padding: 14px; border: 0; border-radius: 16px; background: #fff; color: var(--encre); box-shadow: 0 8px 30px rgba(35, 38, 47, .3); }
+#decor p { margin: 0 0 6px; font-weight: 700; font-size: 15px; }
+#decor div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; margin-bottom: 12px; }
+#decor div:last-of-type { margin-bottom: 0; }
+#decor button { height: 34px; border-radius: 9px; border: 2px solid transparent; font-size: 21px; line-height: 1; }
+#decor button:hover { border-color: #b8c3d4; }
+#decor button[aria-pressed="true"] { border-color: var(--encre); background: #eef3fa; }
+#decor .rondelle i { display: block; width: 24px; height: 24px; margin: auto; border-radius: 50%; border: 1px solid #8b94a3; }
+
+#etat { margin: 8px 2px 0; font-size: 14px; color: #454b57; }
+#etat.erreur { background: #a11212; color: #fff; font-weight: 700; padding: 8px 12px; border-radius: 10px; position: sticky; bottom: 8px; }
+#decor .fermer { display: block; width: 100%; height: 40px; margin-top: 12px; background: #eef3fa; font-size: 16px; font-weight: 600; }
+/* Au doigt : des cibles plus grandes, et 16 px partout où on écrit, sinon l'iPhone zoome tout seul. */
+@media (pointer: coarse) {
+  .rond { height: 42px; font-size: 16px; } .fleche { width: 44px; height: 44px; }
+  .ligne { grid-template-columns: 30px minmax(0, 1fr) 36px; } .rdv { grid-template-columns: minmax(0, 1fr) 36px; }
+  .ligne textarea { min-height: 36px; padding-top: 6px; padding-bottom: 6px; }
+  .ligne input { width: 24px; height: 24px; margin-top: 6px; }
+  .enlever { width: 36px; height: 36px; font-size: 22px; }
+  .bas { padding-bottom: 6px; }
+  .bas button { height: 42px; padding: 0 15px; font-size: 15px; border-radius: 21px; }
+  #decor button { height: 40px; }
+}
+/* Le haut prend deux lignes : on garde quand même la semaine au complet à l'écran. */
+@media (max-width: 1280px) { .semaine { grid-auto-rows: minmax(max(205px, calc((100vh - 176px) / 2)), auto); } }
+@media (max-width: 1050px) { .semaine { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(max(205px, calc((100vh - 216px) / 4)), auto); } }
+@media (max-width: 600px) {
+  body { padding: 12px 10px; }
+  .semaine { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(200px, auto); }
+  .titre { flex-basis: 100%; } h1 { font-size: 20px; flex: 1; text-align: center; white-space: normal; }
+  .groupe { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+<header class="haut">
+  <div class="titre">
+    <button class="fleche" id="avant" aria-label="Semaine précédente"><span>‹</span></button>
+    <button class="fleche" id="apres" aria-label="Semaine suivante"><span>›</span></button>
+    <h1 id="titre" aria-live="polite"></h1>
+  </div>
+  <div class="groupe">
+    <label for="date">Aller au</label>
+    <input class="rond" type="date" id="date" min="1900-01-01" max="2200-12-31">
+    <button class="rond" id="cette">Cette semaine</button>
+  </div>
+  <div class="groupe" id="lettres" role="group" aria-label="Écriture">
+    <span>Écriture</span>
+    <button class="rond" data-lettre="simple">Simple</button>
+    <button class="rond" data-lettre="ronde" style="font-family:ui-rounded,'Comic Sans MS',sans-serif">Ronde</button>
+    <button class="rond" data-lettre="main" style="font-family:'Segoe Print','Bradley Hand',cursive">À la main</button>
+  </div>
+</header>
+<main class="semaine" id="semaine"></main>
+<p id="etat" role="status"></p>
+<div id="decor" popover aria-label="Décorer la case"></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PREFIXE = "semaine-plan:";
+const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const NOMS = ["LUNDI", "MARDI", "MERCREDI", "JEUDI", "VENDREDI", "SAMEDI", "DIMANCHE", "MA LISTE"];
+const LISTE = 7;   // la huitième case : une liste libre pour la semaine
+// fond de la case, bande du jour, couleur forte des rendez-vous (texte blanc dessus)
+const COULEURS = {
+  rose:      ["Rose", "#ffe3ec", "#ff9dbb", "#c2185b"],
+  corail:    ["Corail", "#ffe6dc", "#ffab8a", "#b93f12"],
+  jaune:     ["Jaune", "#fff5c7", "#ffd84d", "#8a5a00"],
+  vert:      ["Vert", "#def7df", "#8bdc8f", "#1f7a35"],
+  turquoise: ["Turquoise", "#d6f6f3", "#6fdcd3", "#0b736c"],
+  bleu:      ["Bleu", "#deefff", "#8cc4ff", "#1a5fb4"],
+  mauve:     ["Mauve", "#eee4ff", "#c3a4ff", "#6b3fc0"],
+  blanc:     ["Blanc", "#ffffff", "#d9dfe8", "#475569"]
+};
+const ENCRES = { noir: ["Noir", "#23262f"], bleu: ["Bleu", "#1a4fa0"], rose: ["Rose foncé", "#a8144f"], vert: ["Vert", "#1b6a2f"], mauve: ["Mauve", "#5a32a8"], brun: ["Brun", "#6b3a12"] };
+const halo = (ou, couleur, taille) => "radial-gradient(circle at " + ou + ", " + couleur + " 0, transparent " + taille + ")";
+const FONDS_PAGE = {
+  arc:       ["Arc-en-ciel doux", [halo("8% 5%", "#ffc4d8", "42%"), halo("60% 0%", "#ffe89a", "40%"), halo("100% 30%", "#b6f0dc", "42%"), halo("85% 100%", "#b5d8ff", "48%"), halo("15% 100%", "#d9c6ff", "46%"), "#fff6ee"].join(", ")],
+  soleil:    ["Coucher de soleil", "linear-gradient(165deg, #ffe08f 0%, #ffc2a3 38%, #ffb5cf 68%, #d6bfff 100%)"],
+  ciel:      ["Ciel", [halo("20% 12%", "#ffffff", "26%"), halo("78% 28%", "#ffffff", "24%"), "linear-gradient(180deg, #a9d8ff 0%, #d9f1ff 65%, #fff3c9 100%)"].join(", ")],
+  menthe:    ["Menthe et citron", "linear-gradient(140deg, #b2f0dc 0%, #dcf7c4 50%, #fff2a6 100%)"],
+  blanc:     ["Blanc", "#f8fbff"]
+};
+const STICKERS = ["🎉", "🎂", "🎁", "🎈", "❤️", "⭐", "🌸", "😊", "☀️", "❄️", "🎄", "🎃", "🏖️", "✈️", "🚗", "🏠", "💪", "⚽", "🎬", "🎵", "🍕", "☕", "🛒", "💰", "📚", "💼", "🩺", "🦷", "🐶", "🧹", "😴", "🔥"];
+
+/* ---------- Dates (à midi, pour que le changement d'heure ne décale rien) ---------- */
+const jourDe = (a, m, j) => new Date(a, m, j, 12);
+const plus = (d, n) => jourDe(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const lundiDe = d => plus(d, -((d.getDay() + 6) % 7));
+const cle = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const ceJour = () => { const n = new Date(); return jourDe(n.getFullYear(), n.getMonth(), n.getDate()); };
+const numero = d => d.getDate() === 1 ? "1er" : String(d.getDate());
+const enMots = d => numero(d) + " " + MOIS[d.getMonth()];
+
+/* ---------- Enregistrement : à chaque lettre tapée ---------- */
+const enAttente = new Map();   // ce qui n'a pas pu être enregistré ; null = à effacer
+function ecrire(k, valeur) {
+  enAttente.set(k, valeur);
+  try {
+    for (const [c, v] of [...enAttente]) {
+      if (v === null) localStorage.removeItem(PREFIXE + c); else localStorage.setItem(PREFIXE + c, v);
+      enAttente.delete(c);
+    }
+  } catch (e) { /* reste en attente : on réessaie à la prochaine lettre */ }
+  direEtat();
+}
+function lire(k, defaut) {
+  try {
+    const v = enAttente.has(k) ? enAttente.get(k) : localStorage.getItem(PREFIXE + k);
+    return v ? { ...defaut, ...JSON.parse(v) } : defaut;
+  } catch (e) { return defaut; }
+}
+function direEtat() {
+  const mal = enAttente.size > 0;
+  const t = mal ? "Attention : ça ne s’enregistre pas. Copie ton texte ailleurs avant de fermer." : "Tout s’enregistre tout seul pendant que tu écris.";
+  if ($("etat").textContent !== t) $("etat").textContent = t;
+  $("etat").classList.toggle("erreur", mal);
+}
+
+/* ---------- État ---------- */
+const DEPART = { lettre: "simple", page: "arc", fonds: ["rose", "corail", "jaune", "vert", "turquoise", "bleu", "mauve", "blanc"], encres: Array(8).fill("noir") };
+let style = lire("style", DEPART);
+let lundi = lundiDe(ceJour());
+
+/* ---------- Les huit cases ---------- */
+function el(balise, classe, texte) {
+  const e = document.createElement(balise);
+  if (classe) e.className = classe;
+  if (texte) e.textContent = texte;
+  return e;
+}
+const cases = NOMS.map((nom, i) => {
+  const c = { i, el: el("section", "case"), date: el("span"), corps: el("div", "corps"), rdvs: el("div"), taches: el("div"), stickers: el("div", "stickers"), choisis: [] };
+  const entete = el("div", "entete"), bas = el("div", "bas");
+  entete.append(el("h2", "", nom), c.date);
+  c.corps.append(c.rdvs, c.taches);
+  if (i !== LISTE) {
+    const r = el("button", "", "+ Rendez-vous");
+    r.addEventListener("click", () => { const l = ligne(c, "rdv", ""); c.rdvs.append(l); l.querySelector("textarea").focus(); });
+    bas.append(r);
+  }
+  c.bouton = el("button", "", "Décorer");
+  c.bouton.setAttribute("aria-label", "Décorer " + nom.toLowerCase());
+  c.bouton.addEventListener("click", () => ouvrirDecor(c));
+  bas.append(c.bouton);
+  c.stickers.addEventListener("click", () => ouvrirDecor(c));
+  c.corps.addEventListener("click", e => { if (!e.target.closest(".ligne")) c.taches.lastChild.querySelector("textarea").focus(); });
+  c.el.append(entete, c.corps, c.stickers, bas);
+  $("semaine").append(c.el);
+  return c;
+});
+const cleCase = c => c.i === LISTE ? "liste-" + cle(lundi) : cle(plus(lundi, c.i));
+
+function hauteur(t) {   // pour les navigateurs qui n'ajustent pas la hauteur tout seuls
+  if (CSS.supports("field-sizing", "content")) return;
+  t.style.height = "auto"; t.style.height = t.scrollHeight + "px";
+}
+function ligne(c, genre, texte, fait) {
+  const l = el("div", "ligne " + genre), t = el("textarea"), x = el("button", "enlever", "×");
+  t.rows = 1; t.value = texte; t.autocomplete = "off";
+  if (genre === "rdv") t.placeholder = "10 h, dentiste…";
+  t.setAttribute("aria-label", (genre === "rdv" ? "Rendez-vous, " : "À faire, ") + NOMS[c.i].toLowerCase());
+  x.setAttribute("aria-label", "Enlever cette ligne");
+  if (genre === "tache") {
+    const k = el("input"); k.type = "checkbox"; k.checked = !!fait; k.setAttribute("aria-label", "Fait");
+    l.classList.toggle("fait", !!fait);
+    k.addEventListener("change", () => { l.classList.toggle("fait", k.checked); garder(c); });
+    l.append(k);
+  }
+  l.append(t, x);
+  x.addEventListener("click", () => { l.remove(); derniereVide(c); garder(c); });
+  t.addEventListener("input", () => {
+    if (t.value.includes("\n")) couper(c, l, t, genre);   // Entrée, ou plusieurs lignes collées
+    derniereVide(c); hauteur(t); garder(c);
+  });
+  t.addEventListener("keydown", e => {
+    if (e.key !== "Backspace" || t.value) return;
+    const tous = [...c.corps.querySelectorAll("textarea")], avant = tous[tous.indexOf(t) - 1];
+    if (!avant && l === c.taches.lastChild) return;
+    e.preventDefault();
+    if (l !== c.taches.lastChild) l.remove();
+    (avant || c.corps.querySelector("textarea")).focus();
+    garder(c);
+  });
+  t.addEventListener("focusout", () => setTimeout(() => {   // une ligne laissée vide disparaît
+    if (l.isConnected && !t.value.trim() && !l.contains(document.activeElement) && l !== c.taches.lastChild) l.remove();
+  }, 250));
+  if (!CSS.supports("field-sizing", "content")) requestAnimationFrame(() => hauteur(t));
+  return l;
+}
+function couper(c, l, t, genre) {
+  const [debut, ...reste] = t.value.split(/\r?\n/);
+  t.value = debut;
+  let apres = l;
+  for (const r of reste) {
+    if (genre === "rdv" && !r.trim()) continue;
+    const n = ligne(c, genre, r); apres.after(n); apres = n;
+  }
+  const cible = genre === "rdv" && apres === l ? c.taches.lastChild : apres;
+  const ct = cible.querySelector("textarea");
+  ct.focus(); if (reste.length === 1) ct.setSelectionRange(0, 0);
+}
+function derniereVide(c) {   // il reste toujours une ligne vide où écrire
+  const d = c.taches.lastChild;
+  if (!d || d.querySelector("textarea").value) c.taches.append(ligne(c, "tache", ""));
+  for (const l of c.taches.children) {
+    l.classList.toggle("neuve", l === c.taches.lastChild);
+    l.querySelector("textarea").placeholder = l === c.taches.firstChild ? (c.i === LISTE ? "Épicerie, à acheter…" : "Écrire ici…") : "";
+  }
+}
+function contenu(c) {
+  const textes = z => [...z.children].map(l => ({ x: l.querySelector("textarea").value, f: l.classList.contains("fait") })).filter(o => o.x.trim());
+  return { rdv: textes(c.rdvs).map(o => o.x), taches: textes(c.taches), stickers: c.choisis };
+}
+function garder(c) {
+  const p = contenu(c);
+  ecrire(cleCase(c), p.rdv.length || p.taches.length || p.stickers.length ? JSON.stringify(p) : null);
+}
+function remplir(c) {
+  const p = lire(cleCase(c), { rdv: [], taches: [], stickers: [] });
+  c.rdvs.replaceChildren(...p.rdv.map(x => ligne(c, "rdv", x)));
+  c.taches.replaceChildren(...p.taches.map(o => ligne(c, "tache", o.x, o.f)));
+  c.choisis = p.stickers; c.stickers.textContent = "";
+  c.stickers.append(...p.stickers.map(s => el("span", "", s)));
+  derniereVide(c);
+}
+function dessiner() {
+  const fin = plus(lundi, 6), auj = cle(ceJour());
+  const debut = lundi.getFullYear() !== fin.getFullYear() ? enMots(lundi) + " " + lundi.getFullYear()
+              : lundi.getMonth() !== fin.getMonth() ? enMots(lundi) : numero(lundi);
+  $("titre").textContent = "Semaine du " + debut + " au " + enMots(fin) + " " + fin.getFullYear();
+  $("date").value = cle(lundi);
+  for (const c of cases) {
+    if (c.i !== LISTE) {
+      const d = plus(lundi, c.i), a = cle(d) === auj;
+      c.date.textContent = enMots(d) + (a ? " · aujourd’hui" : "");
+      c.el.classList.toggle("aujourdhui", a);
+    }
+    remplir(c);
+  }
+}
+function colorer() {
+  document.documentElement.dataset.lettre = style.lettre;
+  document.body.style.setProperty("--fond-page", (FONDS_PAGE[style.page] || FONDS_PAGE.arc)[1]);
+  for (const b of $("lettres").querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.lettre === style.lettre);
+  for (const c of cases) {
+    const [, fond, bande, fort] = COULEURS[style.fonds[c.i]] || COULEURS.blanc;
+    const s = c.el.style;
+    s.setProperty("--fond", fond); s.setProperty("--bande", bande); s.setProperty("--fort", fort);
+    s.setProperty("--ecrit", (ENCRES[style.encres[c.i]] || ENCRES.noir)[1]);
+  }
+}
+const garderStyle = () => { ecrire("style", JSON.stringify(style)); colorer(); };
+
+/* ---------- Décorer : stickers, couleur de la case, couleur de l'écriture ---------- */
+function ouvrirDecor(c) {
+  const boite = $("decor");
+  const choix = (nom, contenuBouton, actif, agir) => {
+    const b = el("button"); b.setAttribute("aria-label", nom); b.title = nom; b.setAttribute("aria-pressed", actif());
+    b.append(contenuBouton);
+    b.addEventListener("click", () => { agir(); for (const f of boite.maj) f(); });
+    boite.maj.push(() => b.setAttribute("aria-pressed", actif()));
+    return b;
+  };
+  const rondelle = (nom, couleur, liste, valeur) => {
+    const i = el("i"); i.style.background = couleur;
+    const b = choix(nom, i, () => style[liste][c.i] === valeur, () => {
+      style = { ...style, [liste]: style[liste].map((v, n) => n === c.i ? valeur : v) }; garderStyle();
+    });
+    b.className = "rondelle"; return b;
+  };
+  boite.maj = [];
+  const g1 = el("div"), g2 = el("div"), g3 = el("div"), g4 = el("div");
+  g1.append(...STICKERS.map(s => choix("Sticker " + s, s, () => c.choisis.includes(s), () => {
+    c.choisis = c.choisis.includes(s) ? c.choisis.filter(y => y !== s) : [...c.choisis, s];
+    c.stickers.replaceChildren(...c.choisis.map(y => el("span", "", y)));
+    garder(c);
+  })));
+  g2.append(...Object.entries(COULEURS).map(([k, v]) => rondelle(v[0], v[2], "fonds", k)));
+  g3.append(...Object.entries(ENCRES).map(([k, v]) => rondelle(v[0], v[1], "encres", k)));
+  g4.append(...Object.entries(FONDS_PAGE).map(([k, v]) => {
+    const i = el("i"); i.style.background = v[1];
+    const b = choix(v[0], i, () => style.page === k, () => { style = { ...style, page: k }; garderStyle(); });
+    b.className = "rondelle"; return b;
+  }));
+  boite.replaceChildren(el("p", "", "Stickers"), g1, el("p", "", "Couleur de la case"), g2, el("p", "", "Couleur de l’écriture"), g3, el("p", "", "Fond de toute la page"), g4);
+  const fermer = el("button", "fermer", "Fermer");
+  fermer.addEventListener("click", () => boite.hidePopover());
+  boite.append(fermer);
+  if (!boite.matches(":popover-open")) boite.showPopover();
+  const r = c.bouton.getBoundingClientRect(), b = boite.getBoundingClientRect();
+  boite.style.left = Math.max(8, Math.min(r.right - b.width, innerWidth - b.width - 8)) + "px";
+  boite.style.top = Math.max(8, r.top - b.height - 6 >= 8 ? r.top - b.height - 6 : Math.min(r.bottom + 6, innerHeight - b.height - 8)) + "px";
+}
+
+/* ---------- Haut de la page ---------- */
+function aller(d) {
+  if (!(d.getFullYear() >= 1900 && d.getFullYear() <= 2200)) return;
+  lundi = lundiDe(d); dessiner();
+}
+$("avant").addEventListener("click", () => aller(plus(lundi, -7)));
+$("apres").addEventListener("click", () => aller(plus(lundi, 7)));
+$("cette").addEventListener("click", () => aller(ceJour()));
+$("date").addEventListener("change", e => {
+  const [a, m, j] = e.target.value.split("-").map(Number);
+  if (a >= 1900 && cle(lundiDe(jourDe(a, m - 1, j))) !== cle(lundi)) aller(jourDe(a, m - 1, j));
+});
+$("lettres").addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (b) { style = { ...style, lettre: b.dataset.lettre }; garderStyle(); }
+});
+
+/* ---------- Page ouverte dans deux onglets, et fermeture ---------- */
+window.addEventListener("storage", e => {
+  if (e.key !== null && !e.key.startsWith(PREFIXE)) return;
+  style = lire("style", DEPART); colorer();
+  for (const c of cases) if (e.key === null || e.key === PREFIXE + cleCase(c)) remplir(c);
+});
+window.addEventListener("beforeunload", e => {
+  if (enAttente.size) { const [k, v] = [...enAttente][0]; ecrire(k, v); }
+  if (enAttente.size) e.preventDefault();
+});
+
+colorer(); dessiner(); direEtat();
+</script>
+</body>
+</html>
